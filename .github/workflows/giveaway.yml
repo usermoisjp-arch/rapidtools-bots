@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       # Seul paquet : Pillow (roue), version figée, binaire officiel
-      - run: pip install --only-binary :all: pillow==12.2.0
+      - run: "pip install --only-binary :all: pillow==12.2.0"
       - name: Tirage si c'est l'heure
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
