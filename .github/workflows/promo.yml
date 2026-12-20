@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Message #general si c'est l'heure
+      - name: "Message #general si c'est l'heure"
         env:
           DISCORD_PROMO_WEBHOOK_URL: ${{ secrets.DISCORD_PROMO_WEBHOOK_URL }}
           BANNED_IDS: ${{ vars.BANNED_IDS }}
@@ -41,6 +41,11 @@ jobs:
           DISCORD_ANNOUNCE_WEBHOOK_URL: ${{ secrets.DISCORD_ANNOUNCE_WEBHOOK_URL }}
           BANNED_IDS: ${{ vars.BANNED_IDS }}
         run: python announce.py
+      - name: "Rafraîchir #status une fois par jour si l'extension marche"
+        if: always()
+        env:
+          DISCORD_STATUS_WEBHOOK_URL: ${{ secrets.DISCORD_STATUS_WEBHOOK_URL }}
+        run: python status_daily.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -48,6 +53,7 @@ jobs:
           path: |
             promo_state.json
             announce_state.json
+            status_daily_state.json
           if-no-files-found: ignore
           retention-days: 1
 
@@ -72,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for f in promo_state.json announce_state.json; do
+          for f in promo_state.json announce_state.json status_daily_state.json; do
             [ -f "incoming/$f" ] || continue
             python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "incoming/$f"
             cp "incoming/$f" "$f"
