@@ -1,0 +1,42 @@
+name: Métronome
+
+# GitHub retarde énormément les déclenchements « schedule » (constaté fin 2026 : un passage toutes les
+# 6 à 9 h au lieu de toutes les 10 min). Ce job reste allumé ~5 h 45 et lance lui-même les autres robots
+# à leurs minutes habituelles (workflow_dispatch), puis se relance. Il n'a aucun secret, n'installe rien
+# et ne peut que déclencher des workflows du dépôt (permission actions: write).
+# Le cron ci-dessous ne sert qu'à redémarrer la chaîne si elle casse : le groupe de concurrence
+# garde au plus un métronome en cours et un en attente.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: metronome
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      actions: write
+    steps:
+      - name: Lancer les robots à l'heure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          run() { gh workflow run "$1" -R "$REPO" && echo "$(date -u +%H:%M) $1" || echo "! $1"; }
+          end=$(( $(date +%s) + 345 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            m=$(( 10#$(date -u +%M) ))
+            [ $((m % 10)) -eq 0 ] && run watch.yml     # TikTok -> #live-proof (toutes les 10 min)
+            [ $((m % 10)) -eq 4 ] && run points.yml    # XP et classement (toutes les 10 min)
+            [ "$m" -eq 23 ] && run promo.yml           # #general et annonces (toutes les heures)
+            [ "$m" -eq 45 ] && run giveaway.yml        # tirages et roue d'invitations (toutes les heures)
+            sleep $(( 60 - 10#$(date -u +%S) ))
+          done
+          gh workflow run metronome.yml -R "$REPO"
