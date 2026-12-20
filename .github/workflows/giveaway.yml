@@ -3,8 +3,7 @@ name: Giveaways
 # Toutes les heures à :45 ; giveaway.py ne fait rien sauf si un tirage tombe dans les 80 min (giveaways.json).
 # Il attend alors l'heure pile, poste la roue et le gagnant. Plusieurs passages possibles : seul le premier tire.
 on:
-  schedule:
-    - cron: "45 * * * *"
+  # Lancé par metronome.yml (le cron de GitHub ne passe plus que toutes les 6 à 9 h)
   workflow_dispatch:
 
 permissions: {}

@@ -4,8 +4,9 @@ name: Métronome
 # 6 à 9 h au lieu de toutes les 10 min). Ce job reste allumé ~5 h 45 et lance lui-même les autres robots
 # à leurs minutes habituelles (workflow_dispatch), puis se relance. Il n'a aucun secret, n'installe rien
 # et ne peut que déclencher des workflows du dépôt (permission actions: write).
-# Le cron ci-dessous ne sert qu'à redémarrer la chaîne si elle casse : le groupe de concurrence
-# garde au plus un métronome en cours et un en attente.
+# Les 4 robots n'ont plus de cron à eux (doublons) : seul ce cron reste, pour redémarrer la chaîne si elle
+# casse. Le groupe de concurrence garde au plus un métronome en cours et un en attente ; un passage du cron
+# qui trouve un métronome déjà en cours s'arrête tout de suite.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -23,20 +24,46 @@ jobs:
     timeout-minutes: 355
     permissions:
       actions: write
+      contents: read
     steps:
       - name: Lancer les robots à l'heure
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
         run: |
-          run() { gh workflow run "$1" -R "$REPO" && echo "$(date -u +%H:%M) $1" || echo "! $1"; }
+          # Passage du cron de secours alors qu'un métronome tourne déjà : rien à faire
+          if [ "$EVENT" = schedule ] && timeout 30 gh run list -R "$REPO" -w metronome.yml -s in_progress --json databaseId -q ".[].databaseId" | grep -qv "^$RUN_ID$"; then
+            echo "métronome déjà en cours"; exit 0
+          fi
+          fails=0
+          run() {
+            for i in 1 2 3; do
+              timeout 30 gh workflow run "$1" -R "$REPO" && { echo "$(date -u +%H:%M:%S) $1"; return; }
+              sleep 5
+            done
+            echo "! $1"; fails=$((fails + 1))
+          }
           end=$(( $(date +%s) + 345 * 60 ))
+          last=-1
           while [ "$(date +%s)" -lt "$end" ]; do
-            m=$(( 10#$(date -u +%M) ))
-            [ $((m % 10)) -eq 0 ] && run watch.yml     # TikTok -> #live-proof (toutes les 10 min)
-            [ $((m % 10)) -eq 4 ] && run points.yml    # XP et classement (toutes les 10 min)
-            [ "$m" -eq 23 ] && run promo.yml           # #general et annonces (toutes les heures)
-            [ "$m" -eq 45 ] && run giveaway.yml        # tirages et roue d'invitations (toutes les heures)
-            sleep $(( 60 - 10#$(date -u +%S) ))
+            now=$(date -u +%s)
+            m=$(( (now / 60) % 60 ))
+            if [ "$m" -ne "$last" ]; then
+              last=$m
+              [ $((m % 10)) -eq 0 ] && run watch.yml     # TikTok -> #live-proof (toutes les 10 min)
+              [ $((m % 10)) -eq 4 ] && run points.yml    # XP, classement, anti-spam (toutes les 10 min)
+              [ "$m" -eq 27 ] && run promo.yml           # #general et annonces (toutes les heures, loin des passages TikTok)
+              [ "$m" -eq 45 ] && run giveaway.yml        # tirages et roue d'invitations (toutes les heures)
+            fi
+            # Réveil au début de la minute suivante, calculé depuis la même lecture de l'heure
+            sleep $(( 60 - $(date -u +%s) % 60 ))
           done
-          gh workflow run metronome.yml -R "$REPO"
+          # Relance de la chaîne : plusieurs essais, sinon échec visible (notification GitHub)
+          for i in 1 2 3 4 5; do
+            timeout 30 gh workflow run metronome.yml -R "$REPO" && break
+            [ "$i" -eq 5 ] && { echo "! relance du métronome impossible"; exit 1; }
+            sleep 30
+          done
+          [ "$fails" -eq 0 ] || { echo "! $fails lancement(s) raté(s)"; exit 1; }

@@ -2,8 +2,7 @@ name: TikTok -> Discord
 
 # Toutes les 10 min (GitHub peut décaler un peu), + bouton "Run workflow"
 on:
-  schedule:
-    - cron: "*/10 * * * *"
+  # Lancé par metronome.yml (le cron de GitHub ne passe plus que toutes les 6 à 9 h)
   workflow_dispatch:
 
 permissions: {}

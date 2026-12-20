@@ -3,15 +3,14 @@ name: Messages #general et annonces
 # Toutes les heures ; chaque script décide s'il est l'heure de poster :
 # promo.py dans #general (6 à 12 h d'écart, 13 h à 23 h UTC), announce.py dans #announcements (4 à 7 jours, 17 h à 20 h UTC)
 on:
-  schedule:
-    - cron: "23 * * * *"
+  # Lancé par metronome.yml (le cron de GitHub ne passe plus que toutes les 6 à 9 h)
   workflow_dispatch:
 
 permissions: {}
 
-# Même groupe que watch.yml : les deux sauvegardent dans le dépôt, jamais en même temps
+# Groupe à part (sinon un passage TikTok en attente annule celui-ci) ; la sauvegarde fait pull --rebase
 concurrency:
-  group: watch
+  group: promo
   cancel-in-progress: false
 
 jobs:

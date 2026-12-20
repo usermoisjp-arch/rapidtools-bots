@@ -2,8 +2,7 @@ name: XP et classement
 
 # Toutes les 10 min : le bot (Vercel) compte l'XP des nouveaux messages, points.json est sauvegardé ici
 on:
-  schedule:
-    - cron: "4-59/10 * * * *"
+  # Lancé par metronome.yml (le cron de GitHub ne passe plus que toutes les 6 à 9 h)
   workflow_dispatch:
 
 permissions: {}
