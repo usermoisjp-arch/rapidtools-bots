@@ -5,8 +5,8 @@
   "prizes": [
     {"name": "Rapid Quality"},
     {"name": "RapidCc's", "release": 1793901600},
-    {"name": "RapidQualityPresets", "release": 1796493600},
-    {"name": "RapidScenes", "release": 1797098400},
-    {"name": "RapidCaptions", "release": 1797703200}
+    {"name": "RapidQualityPresets", "release": 0},
+    {"name": "RapidScenes", "release": 0},
+    {"name": "RapidCaptions", "release": 0}
   ]
 }

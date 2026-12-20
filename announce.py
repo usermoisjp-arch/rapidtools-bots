@@ -96,15 +96,15 @@ ANNOUNCEMENTS = {
             f"Already bought it? Get verified in {GET_VERIFIED} to unlock the customer channels."
         ),
     },
-    # Teaser des prochains outils : dates de config/site.json (launches), décrits d'après Joris
+    # Teaser des prochains outils, sans date (« soon », demande de Joris 2026-12-21), décrits d'après Joris
     "coming-soon": {
         "ping": "3 new tools are on the way 👀",
         "image": "coming-soon",
         "title": "Coming soon to RapidTools",
         "description": (
-            "🤖 **RapidQualityPresets**: the presets we use in Topaz Video. <#1562463199050342521> · <t:1796493600:R>\n"
-            "🎬 **RapidScenes**: drop your video, pick the characters, get the packs. <#1562463200585322637> · <t:1797098400:R>\n"
-            "✍️ **RapidCaptions**: caption presets and 3D text for After Effects. <#1562463202107990076> · <t:1797703200:R>\n\n"
+            "🤖 **RapidQualityPresets**: the presets we use in Topaz Video. <#1562463199050342521> · soon\n"
+            "🎬 **RapidScenes**: drop your video, pick the characters, get the packs. <#1562463200585322637> · soon\n"
+            "✍️ **RapidCaptions**: caption presets and 3D text for After Effects. <#1562463202107990076> · soon\n\n"
             "Want a ping when each one drops? Pick **Yes, ping me** in **Channels & Roles**."
         ),
     },
